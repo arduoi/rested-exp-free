@@ -1,0 +1,102 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f0eee8;
+  background: #111715;
+  --text: #f0eee8;
+  --muted: #aab5ad;
+  --quiet: #8d9b90;
+  --panel: #18221d;
+  --field: #101812;
+  --border: #526354;
+  --rule: #36463c;
+  --accent: #c5edae;
+  --accent-strong: #b3d9a0;
+  --accent-hover: #d8f6c7;
+  --accent-text: #182515;
+  --local-panel: #1b2e22;
+  --local-border: #4f7a55;
+  --local-text: #c4cfc6;
+  --focus: #c5edae;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    color: #19231b;
+    background: #f7faf5;
+    --text: #19231b;
+    --muted: #46564a;
+    --quiet: #536256;
+    --panel: #ffffff;
+    --field: #ffffff;
+    --border: #66796a;
+    --rule: #c9d4ca;
+    --accent: #315c38;
+    --accent-strong: #315c38;
+    --accent-hover: #24482b;
+    --accent-text: #ffffff;
+    --local-panel: #edf5eb;
+    --local-border: #64836a;
+    --local-text: #314836;
+    --focus: #20582c;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 28px;
+  color: var(--text);
+  background: radial-gradient(ellipse at 20% 0%, #223b30, transparent 65%);
+}
+
+@media (prefers-color-scheme: light) {
+  body { background: radial-gradient(ellipse at 20% 0%, #e2efdf, transparent 65%); }
+}
+
+main { width: min(100%, 520px); }
+.brand { margin-bottom: 58px; color: var(--accent-strong); font-size: 14px; font-weight: 750; letter-spacing: .16em; }
+.badge { color: var(--muted); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+h1 { margin: 16px 0 20px; font-size: clamp(36px, 8vw, 52px); line-height: 1.08; letter-spacing: -.045em; }
+p { color: var(--muted); line-height: 1.65; }
+form { margin-top: 34px; padding: 26px; border: 1px solid var(--rule); border-radius: 20px; background: var(--panel); }
+label { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 650; }
+input, button, textarea { width: 100%; border-radius: 10px; padding: 15px 16px; font: inherit; }
+input, textarea { border: 1px solid var(--border); color: var(--text); background: var(--field); }
+textarea { min-height: 120px; margin-top: 2px; resize: vertical; font-family: ui-monospace, monospace; font-size: 13px; line-height: 1.45; }
+button { margin-top: 16px; border: 0; color: var(--accent-text); background: var(--accent); font-weight: 750; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--accent-hover); }
+button:disabled { opacity: .6; cursor: wait; }
+.hint { margin: 10px 0 0; font-size: 12px; }
+#status { min-height: 22px; margin: 14px 0 0; font-size: 13px; }
+.local { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--local-border); border-radius: 16px; color: var(--local-text); background: var(--local-panel); }
+.local h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--accent-strong); font-size: 16px; }
+.local h2 svg { flex: none; }
+.local ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.local li + li { margin-top: 4px; }
+.local strong, .where strong { color: var(--text); }
+.where { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); color: var(--local-text); font-size: 14px; }
+.where summary { border-radius: 4px; color: var(--accent-strong); font-weight: 650; cursor: pointer; }
+.where ol { margin: 14px 0 0; padding-left: 20px; line-height: 1.6; }
+.where li + li { margin-top: 18px; }
+.where img { display: block; width: 100%; height: auto; margin-top: 10px; border: 1px solid var(--rule); border-radius: 8px; }
+kbd { padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--field); font: inherit; font-size: 12px; }
+footer { margin-top: 24px; color: var(--quiet); font-size: 12px; line-height: 1.7; text-align: center; }
+footer dl { display: inline-grid; grid-template-columns: auto auto; gap: 2px 10px; margin: 0; text-align: left; }
+footer dt { color: var(--quiet); }
+footer dd { margin: 0; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+@media (max-width: 520px) {
+  body { padding: 20px 16px; }
+  .brand { margin-bottom: 38px; }
+  form { margin-top: 28px; padding: 22px 18px; }
+  .local { padding: 18px; }
+}

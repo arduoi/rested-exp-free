@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT_HASH__'; style-src '__STYLE_HASH__'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="color-scheme" content="dark light">
+  <title>RXPFree</title>
+  <!-- INLINE_STYLES -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">RXPFree /</div>
+      <div class="badge">Ready for your next adventure</div>
+      <h1>Your guide.<br>Your BattleTag.</h1>
+      <p>Paste your BattleTag to create your RXPGuides import string, then copy it and paste it in game. The string is built right here on this page — nothing is sent anywhere.</p>
+    </header>
+
+    <section class="local" aria-labelledby="local-title">
+      <h2 id="local-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Runs 100% in your browser</h2>
+      <ul>
+        <li><strong>Nothing is uploaded.</strong> Your BattleTag never leaves your device and is not saved.</li>
+        <li><strong>No server, no tracking.</strong> All guide data is embedded in this page; it makes no network requests.</li>
+        <li><strong>Works offline.</strong> Save this self-contained page and it still works without an internet connection.</li>
+      </ul>
+    </section>
+
+    <form id="generate-form">
+      <label for="battletag">BattleTag</label>
+      <input id="battletag" name="battletag" type="text" placeholder="Player#12345" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="hint status">
+      <p class="hint" id="hint">Include the # and numbers. You can paste directly from Battle.net.</p>
+      <button id="generate" type="submit">Generate guide string</button>
+      <button id="copy" type="button" hidden>Press to copy to clipboard</button>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="manual-copy" hidden>
+        <label for="generated-text">Select and copy the guide string</label>
+        <textarea id="generated-text" rows="5" readonly spellcheck="false"></textarea>
+        <p class="hint">Use Ctrl+C, or ⌘C on a Mac.</p>
+      </div>
+      <details class="where">
+        <summary>Where to put this?</summary>
+        <ol>
+          <li>In game, open the RXPGuides menu and choose <strong>Import guide</strong>.<img id="import-step-1" src="__IMPORT_IMAGE_1__" alt="The RXPGuides menu with Import guide selected"></li>
+          <li>Click the text field, paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>, then click <strong>Import</strong>.<img id="import-step-2" src="__IMPORT_IMAGE_2__" alt="The guide import field and Import button"></li>
+        </ol>
+      </details>
+    </form>
+
+    <footer>
+      <dl>
+        <dt>Page built</dt><dd><time id="built"></time></dd>
+        <dt>RXPGuides</dt><dd id="addon"></dd>
+      </dl>
+    </footer>
+  </main>
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>

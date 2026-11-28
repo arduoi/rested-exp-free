@@ -1,0 +1,9 @@
+{
+  "name": "rested-exp-free",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs --data authorized-guide-data.json",
+    "test": "node --test"
+  }
+}
