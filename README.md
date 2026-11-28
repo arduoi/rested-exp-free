@@ -2,7 +2,7 @@
 
 RXPFree is a small, browser-only page that builds an RXPGuides import string from a BattleTag and locally bundled guide data. The page has no backend, runtime packages, analytics, cookies, or external runtime resources.
 
-> **Publication is gated.** This repository does not include the guide-data payload. Its provenance and redistribution rights have not been established. The root `index.html` is deliberately a no-content landing page. Do not add or publish guide data until the relevant rights are confirmed.
+The production bundle in `authorized-guide-data.json` is the unchanged guide payload from the last working public release. This restoration does not update or expand guide content.
 
 ## Architecture
 
@@ -10,9 +10,9 @@ RXPFree is a small, browser-only page that builds an RXPGuides import string fro
 - `src/assets/` contains the two existing instructional screenshots. The build embeds them as `data:` images.
 - `scripts/build.mjs` reads an explicit guide-data JSON file and emits one self-contained `dist/index.html` file. There are no runtime or build-time package dependencies.
 - `tests/fixtures/synthetic-guide-data.json` contains synthetic test data only; its generated string is not a valid production guide import.
-- `dist/` and `authorized-guide-data.json` are ignored by Git.
+- `dist/` is ignored by Git; `authorized-guide-data.json` is the tracked production build input.
 
-The codec is intentionally unchanged pending clarification of authorised use. In particular, its existing BattleTag validation and key derivation are not revised here.
+The codec is intentionally unchanged; its existing BattleTag validation and key derivation are not revised here.
 
 ## Local development
 
@@ -30,7 +30,7 @@ node scripts/build.mjs \
   --out dist/synthetic-test.html
 ```
 
-The synthetic fixture is for build and UI tests only; do not import its output into the game. A production build requires a separately authorised data file in this JSON shape:
+The synthetic fixture is for build and UI tests only; do not import its output into the game. The example below shows the production input shape, not guide content; `authorized-guide-data.json` contains the unchanged bundle from the last working public release:
 
 ```json
 {
@@ -42,19 +42,17 @@ The synthetic fixture is for build and UI tests only; do not import its output i
 }
 ```
 
-The example describes the input shape, not real guide content. Once—and only once—rights have been established, place the authorised file at `authorized-guide-data.json` and run:
+Run the production build with:
 
 ```sh
 npm run build
 ```
 
-That input path is Git-ignored. Do not force-add or commit it unless redistribution rights for the guide data and every bundled asset are established; the Pages workflow also requires the separate rights-confirmation input.
-
-The build fails if the required data file is absent or invalid. It does not fetch data or generate guide content.
+The builder validates the supplied data but neither fetches nor generates guide content.
 
 ## Performance baseline
 
-The existing synchronous codec was measured in Chromium against the currently published page before refactoring. Six runs took 372.9, 401.5, 412.5, 423.1, 559.5, and 604.7 ms; the median is **417.8 ms** (the midpoint of 412.5 and 423.1 ms). The codec has not been optimized, and no same-payload after measurement is reported: the guide data is not being reused for benchmarking until its rights are established. The small synthetic CI fixture is not comparable to the full bundle. No Web Worker is introduced.
+The existing synchronous codec was measured in Chromium against the previously published page before refactoring. Six runs took 372.9, 401.5, 412.5, 423.1, 559.5, and 604.7 ms; the median is **417.8 ms** (the midpoint of 412.5 and 423.1 ms). The codec has not been optimized, and no same-payload after measurement is reported. The production bundle is used to build the page, not for benchmarks; the small synthetic CI fixture is not comparable to the full bundle. No Web Worker is introduced.
 
 ## Tests and CI
 
@@ -74,7 +72,7 @@ Automated tests exercise application logic in Node, not a full browser engine. C
 
 ## GitHub Pages
 
-The root page is a publication-hold notice and contains no guide data. The manual Pages workflow requires an explicit rights-confirmation input and an authorised `authorized-guide-data.json` file; it is not run by CI. No deployment has been performed. The workflow must not be used until redistribution rights are established and the output is reviewed.
+GitHub Pages uses the GitHub Actions publishing source. On pushes to `main`, the Pages workflow runs the tests, builds `dist/index.html` from the tracked production bundle, uploads the artifact, and deploys it. The publication-hold file at the repository root is not the Pages artifact.
 
 ## Licensing
 

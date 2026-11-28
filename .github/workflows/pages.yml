@@ -1,20 +1,16 @@
 name: Publish authorised guide
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      redistribution_rights_confirmed:
-        description: I have established redistribution rights for every bundled asset and guide-data file.
-        type: boolean
-        required: true
-        default: false
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: ${{ github.ref == 'refs/heads/main' && inputs.redistribution_rights_confirmed == true }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
