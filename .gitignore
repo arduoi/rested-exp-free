@@ -1,0 +1,4 @@
+dist/
+node_modules/
+/authorized-guide-data.json
+.DS_Store
