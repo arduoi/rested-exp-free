@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { buildHtml, validateData, verifyArtifact } from '../scripts/build.mjs';
+import { buildHtml, validateCompatibilityMetadata, validateData, verifyArtifact } from '../scripts/build.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/synthetic-guide-data.json', import.meta.url), 'utf8'));
 const buildScript = new URL('../scripts/build.mjs', import.meta.url);
@@ -34,6 +34,22 @@ test('build metadata includes the selected app version and source revision at bu
   assert.match(html, /id="built"/);
   assert.throws(() => buildHtml(fixture, {version: 'latest', revision: '0123456789ab'}), /valid application version/);
   assert.throws(() => buildHtml(fixture, {version: '0.2.0', revision: 'not-a-revision'}), /valid source revision/);
+});
+
+test('build embeds the manual compatibility version and preserves an unknown verification date', () => {
+  const html = buildHtml(fixture, {version: '0.2.0', revision: '0123456789ab'});
+  assert.match(html, /"compatibility":\{"lastManuallyVerifiedCompatibleVersion":"4\.11\.40","lastManualVerificationDate":null\}/);
+  assert.match(html, /id="verified-compatible-version"/);
+  assert.match(html, /id="compatibility-verification-date"/);
+  assert.deepEqual(validateCompatibilityMetadata({
+    lastManuallyVerifiedCompatibleVersion: 'v4.11.40', lastManualVerificationDate: null
+  }), {lastManuallyVerifiedCompatibleVersion: '4.11.40', lastManualVerificationDate: null});
+  assert.throws(() => validateCompatibilityMetadata({
+    lastManuallyVerifiedCompatibleVersion: 'unknown', lastManualVerificationDate: null
+  }), /verified RXPGuides version/);
+  assert.throws(() => validateCompatibilityMetadata({
+    lastManuallyVerifiedCompatibleVersion: '4.11.40', lastManualVerificationDate: '2026-02-31'
+  }), /valid YYYY-MM-DD date/);
 });
 
 test('metadata is safely escaped inside the inline script block', () => {

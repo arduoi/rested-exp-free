@@ -80,8 +80,10 @@ function makeApp({
     performance: {now() { return ++clock; }},
     atob, btoa, Uint8Array, setTimeout
   };
-  const data = JSON.stringify({...fixture, build: {version: '0.2.0', revision: '0123456789ab'}}).replaceAll('<', '\\u003c');
-  const script = `const { bundle, meta, build } = ${data};\n${appSource}\n;({codec});`;
+  const data = JSON.stringify({...fixture, build: {version: '0.2.0', revision: '0123456789ab'}, compatibility: {
+    lastManuallyVerifiedCompatibleVersion: '4.11.40', lastManualVerificationDate: null
+  }}).replaceAll('<', '\\u003c');
+  const script = `const { bundle, meta, build, compatibility } = ${data};\n${appSource}\n;({codec});`;
   const {codec} = vm.runInNewContext(script, context, {timeout: 2000});
   return {elements, codec, document, storage, media, navigator};
 }
@@ -230,9 +232,9 @@ test('UI language can be changed among English, Romanian and German', () => {
   const app = makeApp();
   const selector = app.elements.get('ui-language');
   for (const [language, button, label] of [
-    ['en', 'Generate guide string', 'Application'],
-    ['ro', 'Generează șirul de ghid', 'Aplicație'],
-    ['de', 'Guide-String erstellen', 'Anwendung']
+    ['en', 'Generate guide string', 'Application version'],
+    ['ro', 'Generează șirul de ghid', 'Versiunea aplicației'],
+    ['de', 'Guide-String erstellen', 'Anwendungsversion']
   ]) {
     selector.value = language;
     selector.dispatch('change');
@@ -256,6 +258,17 @@ test('troubleshooting guidance is localized and discourages sharing private impo
     assert.equal(app.elements.get('faq-import-question').textContent, question);
     assert.match(app.elements.get('faq-import-answer').textContent, /BattleTag/i);
   }
+});
+
+test('footer distinguishes application, bundled addon, data revision and manual compatibility metadata', () => {
+  const app = makeApp();
+  assert.equal(app.elements.get('application-label').textContent, 'Application version');
+  assert.equal(app.elements.get('application').textContent, 'v0.2.0');
+  assert.equal(app.elements.get('addon-label').textContent, 'Bundled addon version');
+  assert.match(app.elements.get('addon').textContent, /^synthetic-fixture/);
+  assert.equal(app.elements.get('data-revision').textContent, '40000');
+  assert.equal(app.elements.get('verified-compatible-version').textContent, '4.11.40');
+  assert.equal(app.elements.get('compatibility-verification-date').textContent, 'Not recorded');
 });
 
 test('native website sharing uses the canonical URL', async () => {

@@ -27,6 +27,14 @@ function buildMetadata() {
   return {version, revision};
 }
 
+function readCompatibilityMetadata() {
+  const config = JSON.parse(readFileSync(resolve(root, '.github/upstream-monitor.json'), 'utf8'));
+  return validateCompatibilityMetadata({
+    lastManuallyVerifiedCompatibleVersion: config.lastManuallyVerifiedCompatibleVersion,
+    lastManualVerificationDate: config.lastManualVerificationDate
+  });
+}
+
 function validateBuildMetadata(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Build metadata must be an object');
   if (typeof value.version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(value.version)) {
@@ -36,6 +44,26 @@ function validateBuildMetadata(value) {
     fail('Build metadata must contain a valid source revision');
   }
   return value;
+}
+
+export function validateCompatibilityMetadata(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Compatibility metadata must be an object');
+  if (typeof value.lastManuallyVerifiedCompatibleVersion !== 'string' ||
+      !/^v?\d+\.\d+\.\d+$/.test(value.lastManuallyVerifiedCompatibleVersion)) {
+    fail('Compatibility metadata must contain a verified RXPGuides version');
+  }
+  const date = value.lastManualVerificationDate;
+  if (date !== null && date !== undefined) {
+    const parsed = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T00:00:00Z`) : null;
+    if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      fail('Compatibility verification date must be a valid YYYY-MM-DD date or null');
+    }
+  }
+  return {
+    lastManuallyVerifiedCompatibleVersion: value.lastManuallyVerifiedCompatibleVersion.replace(/^v/, ''),
+    lastManualVerificationDate: date ?? null
+  };
 }
 
 function fail(message) {
@@ -88,9 +116,10 @@ function inlineJson(value) {
     .replaceAll('\u2029', '\\u2029');
 }
 
-export function buildHtml(inputData, inputBuildMetadata = buildMetadata()) {
+export function buildHtml(inputData, inputBuildMetadata = buildMetadata(), inputCompatibilityMetadata = readCompatibilityMetadata()) {
   const data = validateData(inputData);
   const build = validateBuildMetadata(inputBuildMetadata);
+  const compatibility = validateCompatibilityMetadata(inputCompatibilityMetadata);
   let html = readFileSync(resolve(root, 'src/index.html'), 'utf8');
   const styles = readFileSync(resolve(root, 'src/styles.css'), 'utf8').trimEnd();
   let app = readFileSync(resolve(root, 'src/app.js'), 'utf8').trimEnd();
@@ -98,7 +127,7 @@ export function buildHtml(inputData, inputBuildMetadata = buildMetadata()) {
   const image2 = readFileSync(resolve(root, 'src/assets/import-step-2.webp')).toString('base64');
   const favicon = readFileSync(resolve(root, 'src/assets/favicon.svg')).toString('base64');
 
-  app = `const { bundle, meta, build } = ${inlineJson({ bundle: data.bundle, meta: data.meta, build })};\n${app}\n`;
+  app = `const { bundle, meta, build, compatibility } = ${inlineJson({ bundle: data.bundle, meta: data.meta, build, compatibility })};\n${app}\n`;
   const styleBody = `\n${styles}\n`;
   const scriptBody = `\n${app}`;
   html = once(html, '<!-- INLINE_STYLES -->', `<style>${styleBody}</style>`);

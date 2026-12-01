@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added daily/manual authenticated upstream release monitoring with deduplicated issues; upstream guide paths are reported without claiming bundled-data freshness.
+- Distinguished bundled addon version, guide data revision, and the last manually verified RXPGuides version in build-time metadata.
+
 ## [0.2.0] - 2026-12-01
 
 - Added System, Light and Dark theme selection and saved explicit theme and language choices locally.

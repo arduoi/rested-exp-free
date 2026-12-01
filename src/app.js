@@ -116,7 +116,9 @@ const translations = {
     shareText: 'A private, offline way to prepare an RXPGuides guide import.',
     shared: 'RXPFree was shared.', linkCopied: 'Website link copied.', shareManual: 'Select and copy the website link below.',
     shareUrlLabel: 'Website link', reportBug: 'Report a problem', suggestFeature: 'Suggest a feature',
-    applicationLabel: 'Application', buildLabel: 'Build source', addonLabel: 'RXPGuides',
+    applicationLabel: 'Application version', buildLabel: 'Build source', addonLabel: 'Bundled addon version',
+    verifiedCompatLabel: 'Last manually verified RXPGuides version', verificationDateLabel: 'Manual verification date',
+    dateNotRecorded: 'Not recorded',
     revisionLabel: 'Data revision', builtLabel: 'Guide data prepared', buildUnknown: 'unavailable',
     released: 'released', installed: 'installed',
     resultTitle: 'Result summary', statGuides: 'Guides', statSize: 'Output size', statDuration: 'Processing time',
@@ -170,7 +172,9 @@ const translations = {
     shareText: 'O metodă privată și offline de pregătire a unui import RXPGuides.',
     shared: 'RXPFree a fost distribuit.', linkCopied: 'Linkul site-ului a fost copiat.', shareManual: 'Selectează și copiază mai jos linkul site-ului.',
     shareUrlLabel: 'Linkul site-ului', reportBug: 'Raportează o problemă', suggestFeature: 'Sugerează o funcție',
-    applicationLabel: 'Aplicație', buildLabel: 'Sursa buildului', addonLabel: 'RXPGuides',
+    applicationLabel: 'Versiunea aplicației', buildLabel: 'Sursa buildului', addonLabel: 'Versiunea addonului inclus',
+    verifiedCompatLabel: 'Ultima versiune RXPGuides verificată manual', verificationDateLabel: 'Data verificării manuale',
+    dateNotRecorded: 'Neînregistrată',
     revisionLabel: 'Revizia datelor', builtLabel: 'Date pregătite', buildUnknown: 'indisponibilă',
     released: 'lansat', installed: 'instalat',
     resultTitle: 'Rezumatul rezultatului', statGuides: 'Ghiduri', statSize: 'Dimensiunea rezultatului', statDuration: 'Durata procesării',
@@ -224,7 +228,9 @@ const translations = {
     shareText: 'Eine private, offline nutzbare Möglichkeit für den RXPGuides-Import.',
     shared: 'RXPFree wurde geteilt.', linkCopied: 'Website-Link kopiert.', shareManual: 'Wähle unten den Website-Link aus und kopiere ihn.',
     shareUrlLabel: 'Website-Link', reportBug: 'Problem melden', suggestFeature: 'Funktion vorschlagen',
-    applicationLabel: 'Anwendung', buildLabel: 'Build-Quelle', addonLabel: 'RXPGuides',
+    applicationLabel: 'Anwendungsversion', buildLabel: 'Build-Quelle', addonLabel: 'Enthaltene Addon-Version',
+    verifiedCompatLabel: 'Zuletzt manuell bestätigte RXPGuides-Version', verificationDateLabel: 'Datum der manuellen Prüfung',
+    dateNotRecorded: 'Nicht erfasst',
     revisionLabel: 'Datenrevision', builtLabel: 'Guide-Daten erstellt', buildUnknown: 'nicht verfügbar',
     released: 'veröffentlicht', installed: 'installiert',
     resultTitle: 'Ergebnisübersicht', statGuides: 'Guides', statSize: 'Ausgabegröße', statDuration: 'Verarbeitungszeit',
@@ -253,6 +259,7 @@ const staticText = {
   'faq-import-question': 'faqImportQuestion', 'faq-import-answer': 'faqImportAnswer',
   'share-site': 'shareLabel', 'share-url-label': 'shareUrlLabel',
   'application-label': 'applicationLabel', 'build-label': 'buildLabel', 'addon-label': 'addonLabel',
+  'verified-compat-label': 'verifiedCompatLabel', 'verification-date-label': 'verificationDateLabel',
   'revision-label': 'revisionLabel', 'built-label': 'builtLabel', 'result-title': 'resultTitle',
   'stat-guides-label': 'statGuides', 'stat-size-label': 'statSize', 'stat-duration-label': 'statDuration',
   'report-bug': 'reportBug', 'suggest-feature': 'suggestFeature'
@@ -293,6 +300,10 @@ function renderMetadata() {
   document.getElementById('application').textContent = `v${build.version}`;
   document.getElementById('build').textContent = build.revision === 'unknown' ? translate('buildUnknown') : build.revision;
   document.getElementById('data-revision').textContent = String(bundle.version);
+  document.getElementById('verified-compatible-version').textContent = compatibility.lastManuallyVerifiedCompatibleVersion;
+  document.getElementById('compatibility-verification-date').textContent = compatibility.lastManualVerificationDate
+    ? formatDate(compatibility.lastManualVerificationDate, {dateStyle: 'medium', timeZone: 'UTC'})
+    : translate('dateNotRecorded');
   document.getElementById('addon').textContent = [
     meta.addon.version,
     meta.addon.released && `${translate('released')} ${formatDate(`${meta.addon.released}T00:00:00Z`, {dateStyle: 'medium', timeZone: 'UTC'})}`,

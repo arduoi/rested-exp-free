@@ -21,7 +21,7 @@ The installation steps are collapsible, and the page includes a concise FAQ and 
 - **Private by design:** BattleTags and generated strings are never sent to a server. Remembering a BattleTag is optional, off by default, stored locally only after generation, and clearable.
 - **Theme and language controls:** System, Light and Dark themes; English, Romanian and German interface. First visit follows your OS theme and browser language when supported; explicit choices are remembered locally.
 - **Works offline:** Save the self-contained HTML page and use it directly, including with `file://`. Storage, clipboard and native sharing may be restricted by a browser; the generator remains usable.
-- **Clear result metadata:** application version, build source, addon version, data revision, output size and processing duration.
+- **Clear result metadata:** application version, build source, bundled addon version, data revision, last manually verified compatible RXPGuides version and verification date.
 - **Help links:** discreet GitHub links for reporting a problem or suggesting a feature.
 
 ## Development
@@ -36,6 +36,10 @@ npm run build
 The production build requires the tracked authorized input `authorized-guide-data.json`; it validates and embeds that data without changing it. The generated `dist/index.html` is self-contained and protected by the existing hash-based CSP. CI compares repeated builds before the Pages deployment.
 
 The synthetic fixture in `tests/fixtures/` is for testing only; its output is not a valid guide import.
+
+## Upstream monitoring
+
+A daily/manual GitHub Actions workflow checks stable RXPGuides releases, their public release metadata and relevant source changes, then runs the synthetic test suite. It uses the built-in `GITHUB_TOKEN` with read-only content and issue-write permissions, and opens at most one issue per release when compatibility or upstream guide changes need review. It uses tree metadata for guide paths and fetches only selected addon source files, never guide files or release archives; an incomplete/rate-limited comparison fails visibly without claiming compatibility. Upstream guide path changes do not establish that the bundled guide data is stale. The workflow never changes the application or bundled data. Update `lastReviewedRelease` in `.github/upstream-monitor.json` only after a human review. Passing synthetic tests do not establish in-game compatibility.
 
 ## Privacy and rights
 
