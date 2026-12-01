@@ -11,46 +11,75 @@
 <body>
   <main>
     <header>
-      <div class="brand">RXPFree /</div>
-      <div class="badge">Ready for your next adventure</div>
-      <h1>Your guide.<br>Your BattleTag.</h1>
-      <p>Paste your BattleTag to create your RXPGuides import string, then copy it and paste it in game. The string is built right here on this page — nothing is sent anywhere.</p>
+      <div class="masthead">
+        <div class="brand">RXPFree /</div>
+        <div class="language-control">
+          <label for="ui-language" id="language-label">Language</label>
+          <select id="ui-language" aria-labelledby="language-label">
+            <option value="en">English</option>
+            <option value="ro">Română</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </div>
+      </div>
+      <div class="badge" id="badge">Ready for your next adventure</div>
+      <h1><span id="title-guide">Your guide.</span><span id="title-tag">Your BattleTag.</span></h1>
+      <p id="intro">Paste your BattleTag to create your RXPGuides import string, then copy it and paste it in game. The string is built right here on this page — nothing is sent anywhere.</p>
     </header>
 
     <section class="local" aria-labelledby="local-title">
-      <h2 id="local-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Runs 100% in your browser</h2>
+      <h2 id="local-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span id="local-title-text">Runs 100% in your browser</span></h2>
       <ul>
-        <li><strong>Nothing is uploaded.</strong> Your BattleTag never leaves your device and is not saved.</li>
-        <li><strong>No server, no tracking.</strong> All guide data is embedded in this page; it makes no network requests.</li>
-        <li><strong>Works offline.</strong> Save this self-contained page and it still works without an internet connection.</li>
+        <li><strong id="privacy-tag-lead">Your BattleTag stays on this device.</strong> <span id="privacy-tag-rest">It is never uploaded; saving it locally is optional and off by default.</span></li>
+        <li><strong id="privacy-data-lead">No server, no tracking.</strong> <span id="privacy-data-rest">All guide data is embedded in this page; it makes no network requests.</span></li>
+        <li><strong id="privacy-offline-lead">Works offline.</strong> <span id="privacy-offline-rest">Save this self-contained page and it still works without an internet connection.</span></li>
       </ul>
     </section>
 
     <form id="generate-form">
-      <label for="battletag">BattleTag</label>
-      <input id="battletag" name="battletag" type="text" placeholder="Player#12345" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="hint status">
+      <label for="battletag" id="battletag-label">BattleTag</label>
+      <input id="battletag" name="battletag" type="text" placeholder="Player#12345" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="hint remember-hint status">
       <p class="hint" id="hint">Include the # and numbers. You can paste directly from Battle.net.</p>
+      <div class="remember-setting">
+        <div class="remember-row">
+          <input id="remember-tag" name="remember-tag" type="checkbox">
+          <label for="remember-tag" id="remember-label">Remember my BattleTag on this device</label>
+        </div>
+        <p class="hint" id="remember-hint">Off by default. When enabled, the BattleTag is saved only in this browser.</p>
+        <button id="clear-saved" class="quiet-button" type="button" hidden>Forget saved BattleTag</button>
+      </div>
       <button id="generate" type="submit">Generate guide string</button>
       <button id="copy" type="button" hidden>Press to copy to clipboard</button>
       <p id="status" role="status" aria-live="polite"></p>
+      <section id="result-summary" class="result-summary" aria-labelledby="result-title" aria-live="polite" hidden>
+        <h2 id="result-title">Result summary</h2>
+        <dl>
+          <div><dt id="stat-guides-label">Guides</dt><dd id="stat-guides"></dd></div>
+          <div><dt id="stat-size-label">Output size</dt><dd id="stat-size"></dd></div>
+          <div><dt id="stat-duration-label">Processing time</dt><dd id="stat-duration"></dd></div>
+        </dl>
+      </section>
       <div id="manual-copy" hidden>
-        <label for="generated-text">Select and copy the guide string</label>
+        <label for="generated-text" id="manual-copy-label">Select and copy the guide string</label>
         <textarea id="generated-text" rows="5" readonly spellcheck="false"></textarea>
-        <p class="hint">Use Ctrl+C, or ⌘C on a Mac.</p>
+        <p class="hint" id="manual-copy-hint">Use Ctrl+C, or ⌘C on a Mac.</p>
       </div>
       <details class="where">
-        <summary>Where to put this?</summary>
+        <summary id="where-summary">Where to put this?</summary>
         <ol>
-          <li>In game, open the RXPGuides menu and choose <strong>Import guide</strong>.<img id="import-step-1" src="__IMPORT_IMAGE_1__" alt="The RXPGuides menu with Import guide selected"></li>
-          <li>Click the text field, paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>, then click <strong>Import</strong>.<img id="import-step-2" src="__IMPORT_IMAGE_2__" alt="The guide import field and Import button"></li>
+          <li><span id="where-step-1">In game, open the RXPGuides menu and choose</span> <strong id="import-guide-label">Import guide</strong>.<img id="import-step-1" src="__IMPORT_IMAGE_1__" alt="The RXPGuides menu with Import guide selected"></li>
+          <li><span id="where-step-2">Click the text field, paste with</span> <kbd>Ctrl</kbd>+<kbd>V</kbd>, <span id="where-step-2b">then click</span> <strong id="import-button-label">Import</strong>.<img id="import-step-2" src="__IMPORT_IMAGE_2__" alt="The guide import field and Import button"></li>
         </ol>
       </details>
     </form>
 
     <footer>
       <dl>
-        <dt>Page built</dt><dd><time id="built"></time></dd>
-        <dt>RXPGuides</dt><dd id="addon"></dd>
+        <dt id="application-label">Application</dt><dd id="application"></dd>
+        <dt id="build-label">Build source</dt><dd id="build"></dd>
+        <dt id="addon-label">RXPGuides</dt><dd id="addon"></dd>
+        <dt id="revision-label">Data revision</dt><dd id="data-revision"></dd>
+        <dt id="built-label">Guide data prepared</dt><dd><time id="built"></time></dd>
       </dl>
     </footer>
   </main>

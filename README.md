@@ -1,18 +1,19 @@
 # RXPFree
 
-RXPFree is a small, browser-only page that builds an RXPGuides import string from a BattleTag and locally bundled guide data. The page has no backend, runtime packages, analytics, cookies, or external runtime resources.
+RXPFree is a small, browser-only page that builds an RXPGuides import string from a BattleTag and locally bundled guide data. The page has no backend, runtime packages, analytics, cookies, or external runtime resources. Remembering a BattleTag is optional, disabled by default, stored only in this browser after generation, and removable with the clear button.
 
-The production bundle in `authorized-guide-data.json` is the unchanged guide payload from the last working public release. This restoration does not update or expand guide content.
+The production bundle in `authorized-guide-data.json` is unchanged. This work does not update or expand guide content.
 
-## Architecture
+## Architecture and metadata
 
 - `src/index.html`, `src/styles.css`, and `src/app.js` are the authored application source.
 - `src/assets/` contains the two existing instructional screenshots. The build embeds them as `data:` images.
 - `scripts/build.mjs` reads an explicit guide-data JSON file and emits one self-contained `dist/index.html` file. There are no runtime or build-time package dependencies.
 - `tests/fixtures/synthetic-guide-data.json` contains synthetic test data only; its generated string is not a valid production guide import.
 - `dist/` is ignored by Git; `authorized-guide-data.json` is the tracked production build input.
+- The footer reads the app version from `package.json`, the build source revision from `GITHUB_SHA` or local Git metadata, the addon version and data-prepared date from the supplied data metadata, and the data revision from `bundle.version`. No runtime API request is made. Local uncommitted builds display a `-dirty` suffix; builds without Git metadata show `unknown`.
 
-The codec is intentionally unchanged; its existing BattleTag validation and key derivation are not revised here.
+The codec retains its existing BattleTag validation and key derivation. Its byte loop was changed only after measurement; tests compare the same synthetic import-string output.
 
 ## Local development
 
@@ -50,29 +51,33 @@ npm run build
 
 The builder validates the supplied data but neither fetches nor generates guide content.
 
-## Performance baseline
+## Performance
 
-The existing synchronous codec was measured in Chromium against the previously published page before refactoring. Six runs took 372.9, 401.5, 412.5, 423.1, 559.5, and 604.7 ms; the median is **417.8 ms** (the midpoint of 412.5 and 423.1 ms). The codec has not been optimized, and no same-payload after measurement is reported. The production bundle is used to build the page, not for benchmarks; the small synthetic CI fixture is not comparable to the full bundle. No Web Worker is introduced.
+A same-process Node.js 22.22.3 benchmark used the checked-in authorized bundle (953,140 decoded input bytes) and a synthetic BattleTag. After five warm-ups per version, 11 interleaved full-codec runs had a median of **395.09 ms** before and **257.21 ms** after the change, about **35% faster**. Both versions produced the same 1,270,878-character output. The optimization replaces a per-byte `Uint8Array.from` mapping callback with a direct loop writing into the same-sized output array; it does not claim a memory reduction.
+
+The browser build was also exercised under Chromium via `file://`; a warmed sample showed approximately 219–246 ms of processing time, with the result summary reporting 198 guides and 1,241.09 KiB. No Web Worker was added: a blob worker would require broadening the strict CSP and complicate the self-contained `file://` path, while no compatible worker benchmark justified that complexity.
 
 ## Tests and CI
 
-`npm test` uses Node’s built-in test runner. CI runs those tests and performs two fixture builds, compares their bytes, and validates the generated CSP hashes. The fixture artifact is temporary and is not deployed or committed.
+`npm test` uses Node’s built-in test runner and synthetic fixtures for validation, translations, opt-in storage/clearing, unavailable storage, result statistics, and CSP-safe output. CI runs those tests and compares two deterministic synthetic builds.
+
+The Pages workflow also runs tests, builds the production artifact twice and compares the bytes, validates the artifact, and only then deploys it. A concurrency group prevents overlapping Pages deployments. A post-deployment smoke test fetches the actual public URL and verifies the application controls and strict CSP rather than relying on deployment status alone. GitHub Actions remain SHA-pinned. Pages continues to publish the generated `dist/index.html` artifact, not the repository-root `index.html`.
 
 ## Security and privacy
 
-The generated page uses CSP hashes for its inline script and stylesheet; it does not permit `unsafe-inline`. Its policy blocks network connections, forms, external scripts/styles, and other resource types; embedded images use `data:` URLs. BattleTags and generated strings are handled in the page and are not stored or transmitted. Clipboard access is attempted only after the user presses Copy; if unavailable, the generated string is shown in a selectable field for manual copying.
+The generated page uses CSP hashes for its inline script and stylesheet; it does not permit `unsafe-inline`. Its policy blocks network connections, forms, external scripts/styles, and other resource types; embedded images use `data:` URLs. BattleTags and generated strings are handled in the page and are not transmitted. The BattleTag is not persisted unless the user enables Remember; that opt-in value is stored only in browser local storage and can be cleared explicitly. If storage is unavailable, generation continues without remembering the tag. Clipboard access is attempted only after the user presses Copy; if unavailable, the generated string is shown in a selectable field for manual copying.
 
 A CSP hash is a useful browser-side restriction, not a substitute for reviewing changes to the generated page. The build validates hashes and required restrictive directives before writing the artifact.
 
 ## Offline and browser support
 
-The generated HTML is self-contained and can be saved and opened directly. Clipboard APIs may be unavailable for `file://` pages or denied by a browser; the manual selection fallback remains available. The UI uses standard HTML, CSS, and JavaScript, with a `100vh` fallback for `100svh` and system light/dark preferences.
+The generated HTML is self-contained and can be saved and opened directly. Clipboard and local-storage APIs may be unavailable for `file://` pages or denied by a browser; manual copy remains available and storage failure does not block generation. The UI uses standard HTML, CSS, and JavaScript, with a `100vh` fallback for `100svh` and system light/dark preferences.
 
-Automated tests exercise application logic in Node, not a full browser engine. Chromium, Firefox, and Safari compatibility should be verified on the intended release artifact; this repository does not claim cross-browser test results from the Node suite.
+Automated tests exercise application logic in Node, not a full browser engine. Chromium was used for a local `file://` smoke test; the repository does not claim a full cross-browser test matrix.
 
 ## GitHub Pages
 
-GitHub Pages uses the GitHub Actions publishing source. On pushes to `main`, the Pages workflow runs the tests, builds `dist/index.html` from the tracked production bundle, uploads the artifact, and deploys it. The publication-hold file at the repository root is not the Pages artifact.
+GitHub Pages uses the GitHub Actions publishing source. On pushes to `main`, the Pages workflow runs tests, builds `dist/index.html` from the tracked production bundle, and deploys it. The checked-in root `index.html` is not the Pages artifact.
 
 ## Licensing
 

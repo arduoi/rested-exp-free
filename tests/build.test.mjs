@@ -21,6 +21,18 @@ test('synthetic fixture builds reproducibly as a self-contained, hash-protected 
   assert.doesNotMatch(first, /<script\s+[^>]*src=|<link\s+[^>]*href=/i);
 });
 
+test('build metadata includes the selected app version and source revision at build time', () => {
+  const html = buildHtml(fixture, {version: '0.1.0', revision: '0123456789ab'});
+  assert.equal(verifyArtifact(html), true);
+  assert.match(html, /"build":\{"version":"0\.1\.0","revision":"0123456789ab"\}/);
+  assert.match(html, /id="application"/);
+  assert.match(html, /id="build"/);
+  assert.match(html, /id="data-revision"/);
+  assert.match(html, /id="built"/);
+  assert.throws(() => buildHtml(fixture, {version: 'latest', revision: '0123456789ab'}), /valid application version/);
+  assert.throws(() => buildHtml(fixture, {version: '0.1.0', revision: 'not-a-revision'}), /valid source revision/);
+});
+
 test('metadata is safely escaped inside the inline script block', () => {
   const hostile = structuredClone(fixture);
   hostile.meta.addon.version = '</script><img src=x onerror=alert(1)>';

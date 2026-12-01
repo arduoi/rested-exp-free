@@ -1,10 +1,42 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const hash = text => createHash('sha256').update(text, 'utf8').digest('base64');
+
+function buildMetadata() {
+  const { version } = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
+    fail('package.json must contain a valid application version');
+  }
+  let revision = process.env.GITHUB_SHA;
+  if (!revision || !/^[0-9a-f]{40}$/i.test(revision)) {
+    try {
+      revision = execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+      const dirty = execFileSync('git', ['status', '--porcelain'], {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
+      if (dirty) revision += '-dirty';
+    } catch {
+      revision = 'unknown';
+    }
+  } else {
+    revision = revision.slice(0, 12);
+  }
+  return {version, revision};
+}
+
+function validateBuildMetadata(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Build metadata must be an object');
+  if (typeof value.version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(value.version)) {
+    fail('Build metadata must contain a valid application version');
+  }
+  if (typeof value.revision !== 'string' || !/^(?:[0-9a-f]{7,40}(?:-dirty)?|unknown)$/i.test(value.revision)) {
+    fail('Build metadata must contain a valid source revision');
+  }
+  return value;
+}
 
 function fail(message) {
   throw new Error(message);
@@ -56,15 +88,16 @@ function inlineJson(value) {
     .replaceAll('\u2029', '\\u2029');
 }
 
-export function buildHtml(inputData) {
+export function buildHtml(inputData, inputBuildMetadata = buildMetadata()) {
   const data = validateData(inputData);
+  const build = validateBuildMetadata(inputBuildMetadata);
   let html = readFileSync(resolve(root, 'src/index.html'), 'utf8');
   const styles = readFileSync(resolve(root, 'src/styles.css'), 'utf8').trimEnd();
   let app = readFileSync(resolve(root, 'src/app.js'), 'utf8').trimEnd();
   const image1 = readFileSync(resolve(root, 'src/assets/import-step-1.webp')).toString('base64');
   const image2 = readFileSync(resolve(root, 'src/assets/import-step-2.webp')).toString('base64');
 
-  app = `const { bundle, meta } = ${inlineJson({ bundle: data.bundle, meta: data.meta })};\n${app}\n`;
+  app = `const { bundle, meta, build } = ${inlineJson({ bundle: data.bundle, meta: data.meta, build })};\n${app}\n`;
   const styleBody = `\n${styles}\n`;
   const scriptBody = `\n${app}`;
   html = once(html, '<!-- INLINE_STYLES -->', `<style>${styleBody}</style>`);
