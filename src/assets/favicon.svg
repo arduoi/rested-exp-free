@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RXPFree shield mark">
+  <rect width="64" height="64" rx="13" fill="#203728"/>
+  <path d="M32 7 50 14v14c0 12-7 22-18 29C21 50 14 40 14 28V14z" fill="none" stroke="#d5b875" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M24 43V21h11c6 0 9 3 9 8 0 4-2 7-6 8l7 6M24 32h10" fill="none" stroke="#f4f1e7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

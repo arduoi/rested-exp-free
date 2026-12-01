@@ -18,19 +18,22 @@ test('synthetic fixture builds reproducibly as a self-contained, hash-protected 
   assert.match(first, /style-src 'sha256-[A-Za-z0-9+/]+=*'/);
   assert.doesNotMatch(first, /unsafe-inline|unsafe-eval/);
   assert.match(first, /data:image\/webp;base64,/);
-  assert.doesNotMatch(first, /<script\s+[^>]*src=|<link\s+[^>]*href=/i);
+  assert.match(first, /rel="icon" type="image\/svg\+xml" href="data:image\/svg\+xml;base64,/);
+  assert.match(first, /rel="canonical" href="https:\/\/arduoi\.github\.io\/rested-exp-free\//);
+  assert.match(first, /property="og:image" content="https:\/\/arduoi\.github\.io\/rested-exp-free\/og-image\.png"/);
+  assert.doesNotMatch(first, /<script\s+[^>]*src=|<link\s+[^>]*rel="stylesheet"[^>]*href=/i);
 });
 
 test('build metadata includes the selected app version and source revision at build time', () => {
-  const html = buildHtml(fixture, {version: '0.1.0', revision: '0123456789ab'});
+  const html = buildHtml(fixture, {version: '0.2.0', revision: '0123456789ab'});
   assert.equal(verifyArtifact(html), true);
-  assert.match(html, /"build":\{"version":"0\.1\.0","revision":"0123456789ab"\}/);
+  assert.match(html, /"build":\{"version":"0\.2\.0","revision":"0123456789ab"\}/);
   assert.match(html, /id="application"/);
   assert.match(html, /id="build"/);
   assert.match(html, /id="data-revision"/);
   assert.match(html, /id="built"/);
   assert.throws(() => buildHtml(fixture, {version: 'latest', revision: '0123456789ab'}), /valid application version/);
-  assert.throws(() => buildHtml(fixture, {version: '0.1.0', revision: 'not-a-revision'}), /valid source revision/);
+  assert.throws(() => buildHtml(fixture, {version: '0.2.0', revision: 'not-a-revision'}), /valid source revision/);
 });
 
 test('metadata is safely escaped inside the inline script block', () => {

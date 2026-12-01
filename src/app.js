@@ -57,13 +57,24 @@ const rememberHint = document.getElementById('remember-hint');
 const clearSavedButton = document.getElementById('clear-saved');
 const resultSummary = document.getElementById('result-summary');
 const uiLanguage = document.getElementById('ui-language');
+const themeSelector = document.getElementById('theme-selector');
+const preferencesHint = document.getElementById('preferences-hint');
+const themeColor = document.getElementById('theme-color');
+const shareButton = document.getElementById('share-site');
+const shareFallback = document.getElementById('share-fallback');
+const shareUrlField = document.getElementById('share-url');
 const built = document.getElementById('built');
 const STORAGE_KEY = 'rxpfree.remembered-battletag';
+const LANGUAGE_KEY = 'rxpfree.language';
+const THEME_KEY = 'rxpfree.theme';
+const THEMES = ['system', 'light', 'dark'];
 
 const translations = {
   en: {
-    languageLabel: 'Language', badge: 'Ready for your next adventure',
-    titleGuide: 'Your guide.', titleTag: 'Your BattleTag.',
+    languageLabel: 'Language', themeLabel: 'Theme', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+    preferencesHint: 'Preferences stay in this browser.', preferencesSessionOnly: 'Browser storage is unavailable; choices last for this visit.',
+    preferencesNotSaved: 'This preference could not be saved; it applies for this visit only.',
+    badge: 'Ready for your next adventure', titleGuide: 'Your guide.', titleTag: 'Your BattleTag.',
     intro: 'Paste your BattleTag to create your RXPGuides import string, then copy it and paste it in game. The string is built right here on this page — nothing is sent anywhere.',
     localTitle: 'Runs 100% in your browser',
     privacyTagLead: 'Your BattleTag stays on this device.', privacyTagRest: 'It is never uploaded; saving it locally is optional and off by default.',
@@ -85,9 +96,26 @@ const translations = {
     copied: 'Copied. In game, open RXPGuides → Import and paste with Ctrl+V.',
     clipboardFallback: 'Clipboard unavailable. The string is selected below; copy it with Ctrl+C or ⌘C.',
     manualCopyLabel: 'Select and copy the guide string', manualCopyHint: 'Use Ctrl+C, or ⌘C on a Mac.',
-    whereSummary: 'Where to put this?', whereStep1: 'In game, open the RXPGuides menu and choose',
+    whereSummary: 'How to install the guide', whereStep1: 'In game, open the RXPGuides menu and choose',
     whereStep2: 'Click the text field, paste with', whereStep2b: 'then click',
     importGuide: 'Import guide', importButton: 'Import',
+    faqTitle: 'FAQ & troubleshooting',
+    faqPrivacyQuestion: 'Does my BattleTag leave this page?',
+    faqPrivacyAnswer: 'No. It is processed in your browser and never sent. Remember is optional and stores it only on this device.',
+    faqClipboardQuestion: 'Why does copy sometimes need a manual step?',
+    faqClipboardAnswer: 'Some browsers restrict clipboard access, particularly for saved file:// pages. The string is selected so you can press Ctrl+C or ⌘C.',
+    faqOfflineQuestion: 'Can I use a saved page offline?',
+    faqOfflineAnswer: 'Yes. The page and guide data are embedded. Clipboard and sharing features may be restricted offline or from file://.',
+    faqStorageQuestion: 'Why were my preferences not remembered?',
+    faqStorageAnswer: 'Private browsing or browser policy can block local storage. The tool still works; preferences last for this visit.',
+    faqBrowserQuestion: 'What if sharing is not available?',
+    faqBrowserAnswer: 'The share button copies the website link instead. If clipboard access is also blocked, the link is selected for manual copying.',
+    faqImportQuestion: 'What if the import fails in game?',
+    faqImportAnswer: 'Check the BattleTag format, regenerate the string, and paste it through RXPGuides → Import guide. If it still fails, report the issue without including your BattleTag or generated string.',
+    shareLabel: 'Share RXPFree', shareTitle: 'RXPFree — RXPGuides import utility',
+    shareText: 'A private, offline way to prepare an RXPGuides guide import.',
+    shared: 'RXPFree was shared.', linkCopied: 'Website link copied.', shareManual: 'Select and copy the website link below.',
+    shareUrlLabel: 'Website link', reportBug: 'Report a problem', suggestFeature: 'Suggest a feature',
     applicationLabel: 'Application', buildLabel: 'Build source', addonLabel: 'RXPGuides',
     revisionLabel: 'Data revision', builtLabel: 'Guide data prepared', buildUnknown: 'unavailable',
     released: 'released', installed: 'installed',
@@ -97,8 +125,10 @@ const translations = {
     storageClearFailed: 'The saved BattleTag could not be cleared from browser storage.'
   },
   ro: {
-    languageLabel: 'Limba', badge: 'Pregătit pentru următoarea aventură',
-    titleGuide: 'Ghidul tău.', titleTag: 'BattleTag-ul tău.',
+    languageLabel: 'Limba', themeLabel: 'Temă', themeSystem: 'Sistem', themeLight: 'Luminoasă', themeDark: 'Întunecată',
+    preferencesHint: 'Preferințele rămân în acest browser.', preferencesSessionOnly: 'Stocarea browserului nu a fost disponibilă; alegerile sunt valabile doar în această vizită.',
+    preferencesNotSaved: 'Preferința nu a putut fi salvată; se aplică doar în această vizită.',
+    badge: 'Pregătit pentru următoarea aventură', titleGuide: 'Ghidul tău.', titleTag: 'BattleTag-ul tău.',
     intro: 'Introdu BattleTag-ul pentru a crea șirul de import RXPGuides, apoi copiază-l și lipește-l în joc. Șirul este creat pe această pagină; nu a fost trimis nicăieri.',
     localTitle: 'Rulează 100% în browserul tău',
     privacyTagLead: 'BattleTag-ul rămâne pe acest dispozitiv.', privacyTagRest: 'Nu a fost încărcat nicăieri; salvarea locală este opțională și dezactivată implicit.',
@@ -120,9 +150,26 @@ const translations = {
     copied: 'Copiat. În joc, deschide RXPGuides → Import și lipește cu Ctrl+V.',
     clipboardFallback: 'Clipboardul nu a fost disponibil. Șirul a fost selectat mai jos; copiază-l cu Ctrl+C sau ⌘C.',
     manualCopyLabel: 'Selectează și copiază șirul de ghid', manualCopyHint: 'Folosește Ctrl+C sau ⌘C pe Mac.',
-    whereSummary: 'Unde îl introduc?', whereStep1: 'În joc, deschide meniul RXPGuides și alege',
+    whereSummary: 'Cum imporți ghidul', whereStep1: 'În joc, deschide meniul RXPGuides și alege',
     whereStep2: 'Apasă în câmpul de text, lipește cu', whereStep2b: 'apoi apasă',
     importGuide: 'Importă ghidul', importButton: 'Importă',
+    faqTitle: 'Întrebări frecvente și depanare',
+    faqPrivacyQuestion: 'BattleTag-ul părăsește această pagină?',
+    faqPrivacyAnswer: 'Nu. Este procesat în browser și nu a fost trimis nicăieri. Opțiunea de memorare este voluntară și îl salvează doar pe acest dispozitiv.',
+    faqClipboardQuestion: 'De ce uneori trebuie să copiez manual?',
+    faqClipboardAnswer: 'Unele browsere limitează accesul la clipboard, mai ales pentru paginile file:// salvate. Șirul este selectat; apasă Ctrl+C sau ⌘C.',
+    faqOfflineQuestion: 'Pot folosi pagina salvată offline?',
+    faqOfflineAnswer: 'Da. Pagina și datele ghidurilor sunt incluse. Clipboardul și distribuirea pot fi limitate offline sau din file://.',
+    faqStorageQuestion: 'De ce nu au fost memorate preferințele?',
+    faqStorageAnswer: 'Navigarea privată sau politica browserului poate bloca stocarea locală. Instrumentul funcționează; preferințele rămân doar în această vizită.',
+    faqBrowserQuestion: 'Ce fac dacă distribuirea nu este disponibilă?',
+    faqBrowserAnswer: 'Butonul copiază linkul site-ului în schimb. Dacă și clipboardul este blocat, linkul este selectat pentru copiere manuală.',
+    faqImportQuestion: 'Ce fac dacă importul nu a funcționat în joc?',
+    faqImportAnswer: 'Verifică formatul BattleTag-ului, generează din nou șirul și lipește-l prin RXPGuides → Importă ghidul. Dacă tot nu a funcționat, raportează problema fără BattleTag sau șirul generat.',
+    shareLabel: 'Distribuie RXPFree', shareTitle: 'RXPFree — instrument de import RXPGuides',
+    shareText: 'O metodă privată și offline de pregătire a unui import RXPGuides.',
+    shared: 'RXPFree a fost distribuit.', linkCopied: 'Linkul site-ului a fost copiat.', shareManual: 'Selectează și copiază mai jos linkul site-ului.',
+    shareUrlLabel: 'Linkul site-ului', reportBug: 'Raportează o problemă', suggestFeature: 'Sugerează o funcție',
     applicationLabel: 'Aplicație', buildLabel: 'Sursa buildului', addonLabel: 'RXPGuides',
     revisionLabel: 'Revizia datelor', builtLabel: 'Date pregătite', buildUnknown: 'indisponibilă',
     released: 'lansat', installed: 'instalat',
@@ -132,8 +179,10 @@ const translations = {
     storageClearFailed: 'BattleTag-ul salvat nu a putut fi șters din stocarea browserului.'
   },
   de: {
-    languageLabel: 'Sprache', badge: 'Bereit für dein nächstes Abenteuer',
-    titleGuide: 'Dein Guide.', titleTag: 'Dein BattleTag.',
+    languageLabel: 'Sprache', themeLabel: 'Design', themeSystem: 'System', themeLight: 'Hell', themeDark: 'Dunkel',
+    preferencesHint: 'Einstellungen bleiben in diesem Browser.', preferencesSessionOnly: 'Der Browserspeicher ist nicht verfügbar; die Auswahl gilt nur für diesen Besuch.',
+    preferencesNotSaved: 'Die Einstellung konnte nicht gespeichert werden und gilt nur für diesen Besuch.',
+    badge: 'Bereit für dein nächstes Abenteuer', titleGuide: 'Dein Guide.', titleTag: 'Dein BattleTag.',
     intro: 'Füge dein BattleTag ein, um deinen RXPGuides-Importstring zu erstellen. Kopiere ihn anschließend und füge ihn im Spiel ein. Der String wird direkt auf dieser Seite erstellt und nirgendwohin übertragen.',
     localTitle: 'Läuft vollständig in deinem Browser',
     privacyTagLead: 'Dein BattleTag bleibt auf diesem Gerät.', privacyTagRest: 'Es wird niemals hochgeladen; das lokale Speichern ist optional und standardmäßig deaktiviert.',
@@ -155,9 +204,26 @@ const translations = {
     copied: 'Kopiert. Öffne im Spiel RXPGuides → Import und füge den String mit Strg+V ein.',
     clipboardFallback: 'Die Zwischenablage ist nicht verfügbar. Der String ist unten markiert; kopiere ihn mit Strg+C oder ⌘C.',
     manualCopyLabel: 'Guide-String auswählen und kopieren', manualCopyHint: 'Verwende Strg+C oder auf dem Mac ⌘C.',
-    whereSummary: 'Wohin damit?', whereStep1: 'Öffne im Spiel das RXPGuides-Menü und wähle',
+    whereSummary: 'So importierst du den Guide', whereStep1: 'Öffne im Spiel das RXPGuides-Menü und wähle',
     whereStep2: 'Klicke auf das Textfeld und füge den String mit', whereStep2b: 'ein. Klicke anschließend auf',
     importGuide: 'Guide importieren', importButton: 'Importieren',
+    faqTitle: 'FAQ & Fehlerbehebung',
+    faqPrivacyQuestion: 'Wird mein BattleTag übertragen?',
+    faqPrivacyAnswer: 'Nein. Es wird in deinem Browser verarbeitet und nicht gesendet. Speichern ist freiwillig und nur auf diesem Gerät möglich.',
+    faqClipboardQuestion: 'Warum muss ich manchmal manuell kopieren?',
+    faqClipboardAnswer: 'Manche Browser beschränken den Zwischenablagezugriff, besonders bei gespeicherten file://-Seiten. Der String ist markiert; drücke Strg+C oder ⌘C.',
+    faqOfflineQuestion: 'Kann ich eine gespeicherte Seite offline nutzen?',
+    faqOfflineAnswer: 'Ja. Seite und Guide-Daten sind eingebettet. Zwischenablage und Teilen können offline oder unter file:// eingeschränkt sein.',
+    faqStorageQuestion: 'Warum wurden meine Einstellungen nicht gespeichert?',
+    faqStorageAnswer: 'Privates Surfen oder Browserrichtlinien können lokalen Speicher blockieren. Das Tool funktioniert weiter; Einstellungen gelten nur für diesen Besuch.',
+    faqBrowserQuestion: 'Was, wenn Teilen nicht verfügbar ist?',
+    faqBrowserAnswer: 'Der Teilen-Button kopiert stattdessen den Website-Link. Ist auch die Zwischenablage gesperrt, wird der Link zum manuellen Kopieren markiert.',
+    faqImportQuestion: 'Was kann ich tun, wenn der Import im Spiel fehlschlägt?',
+    faqImportAnswer: 'Überprüfe das BattleTag-Format, erstelle den String erneut und füge ihn über RXPGuides → Guide importieren ein. Falls es weiterhin nicht funktioniert, melde das Problem ohne BattleTag oder importierten String.',
+    shareLabel: 'RXPFree teilen', shareTitle: 'RXPFree — RXPGuides-Importwerkzeug',
+    shareText: 'Eine private, offline nutzbare Möglichkeit für den RXPGuides-Import.',
+    shared: 'RXPFree wurde geteilt.', linkCopied: 'Website-Link kopiert.', shareManual: 'Wähle unten den Website-Link aus und kopiere ihn.',
+    shareUrlLabel: 'Website-Link', reportBug: 'Problem melden', suggestFeature: 'Funktion vorschlagen',
     applicationLabel: 'Anwendung', buildLabel: 'Build-Quelle', addonLabel: 'RXPGuides',
     revisionLabel: 'Datenrevision', builtLabel: 'Guide-Daten erstellt', buildUnknown: 'nicht verfügbar',
     released: 'veröffentlicht', installed: 'installiert',
@@ -169,7 +235,9 @@ const translations = {
 };
 
 const staticText = {
-  'language-label': 'languageLabel', badge: 'badge', 'title-guide': 'titleGuide', 'title-tag': 'titleTag',
+  'language-label': 'languageLabel', 'theme-label': 'themeLabel',
+  'theme-system': 'themeSystem', 'theme-light': 'themeLight', 'theme-dark': 'themeDark',
+  'preferences-hint': 'preferencesHint', badge: 'badge', 'title-guide': 'titleGuide', 'title-tag': 'titleTag',
   intro: 'intro', 'local-title-text': 'localTitle', 'privacy-tag-lead': 'privacyTagLead', 'privacy-tag-rest': 'privacyTagRest',
   'privacy-data-lead': 'privacyDataLead', 'privacy-data-rest': 'privacyDataRest', 'privacy-offline-lead': 'privacyOfflineLead',
   'privacy-offline-rest': 'privacyOfflineRest', 'battletag-label': 'battletagLabel', hint: 'hint',
@@ -177,17 +245,27 @@ const staticText = {
   'manual-copy-label': 'manualCopyLabel', 'manual-copy-hint': 'manualCopyHint', 'where-summary': 'whereSummary',
   'where-step-1': 'whereStep1', 'where-step-2': 'whereStep2', 'where-step-2b': 'whereStep2b',
   'import-guide-label': 'importGuide', 'import-button-label': 'importButton',
+  'faq-title': 'faqTitle', 'faq-privacy-question': 'faqPrivacyQuestion', 'faq-privacy-answer': 'faqPrivacyAnswer',
+  'faq-clipboard-question': 'faqClipboardQuestion', 'faq-clipboard-answer': 'faqClipboardAnswer',
+  'faq-offline-question': 'faqOfflineQuestion', 'faq-offline-answer': 'faqOfflineAnswer',
+  'faq-storage-question': 'faqStorageQuestion', 'faq-storage-answer': 'faqStorageAnswer',
+  'faq-browser-question': 'faqBrowserQuestion', 'faq-browser-answer': 'faqBrowserAnswer',
+  'faq-import-question': 'faqImportQuestion', 'faq-import-answer': 'faqImportAnswer',
+  'share-site': 'shareLabel', 'share-url-label': 'shareUrlLabel',
   'application-label': 'applicationLabel', 'build-label': 'buildLabel', 'addon-label': 'addonLabel',
   'revision-label': 'revisionLabel', 'built-label': 'builtLabel', 'result-title': 'resultTitle',
-  'stat-guides-label': 'statGuides', 'stat-size-label': 'statSize', 'stat-duration-label': 'statDuration'
+  'stat-guides-label': 'statGuides', 'stat-size-label': 'statSize', 'stat-duration-label': 'statDuration',
+  'report-bug': 'reportBug', 'suggest-feature': 'suggestFeature'
 };
 
 const localeNames = {en: 'en-GB', ro: 'ro-RO', de: 'de-DE'};
 let language = 'en';
+let themePreference = 'system';
 let statusKey = null;
 let storageUnavailable = false;
 let text = null;
 let statusParams = {};
+const systemDarkMedia = window.matchMedia?.('(prefers-color-scheme: dark)') ?? null;
 
 function translate(key, values = {}) {
   let value = translations[language][key] ?? translations.en[key] ?? key;
@@ -226,6 +304,54 @@ function updateRememberHint() {
   rememberHint.textContent = translate(storageUnavailable ? 'storageUnavailable' : rememberToggle.checked ? 'rememberOptInHint' : 'rememberHint');
 }
 
+function updatePreferencesHint() {
+  preferencesHint.textContent = translate(storageUnavailable ? 'preferencesSessionOnly' : 'preferencesHint');
+}
+
+function markStorageUnavailable() {
+  storageUnavailable = true;
+  rememberToggle.disabled = true;
+  updateRememberHint();
+  updatePreferencesHint();
+}
+
+function browserStorage() {
+  try {
+    const storage = window.localStorage;
+    if (!storage) markStorageUnavailable();
+    return storage || null;
+  } catch {
+    markStorageUnavailable();
+    return null;
+  }
+}
+
+function readStoredValue(key) {
+  const storage = browserStorage();
+  if (!storage) return null;
+  try { return storage.getItem(key); }
+  catch { markStorageUnavailable(); return null; }
+}
+
+function writeStoredValue(key, value) {
+  const storage = browserStorage();
+  if (!storage) return false;
+  try { storage.setItem(key, value); return true; }
+  catch { markStorageUnavailable(); return false; }
+}
+
+function removeStoredValue(key) {
+  const storage = browserStorage();
+  if (!storage) return false;
+  try { storage.removeItem(key); return true; }
+  catch { markStorageUnavailable(); return false; }
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return `${number(bytes)} ${translate('bytes')}`;
+  return `${number(bytes / 1024, 2)} ${translate('kibibytes')}`;
+}
+
 function applyLanguage(selected) {
   language = translations[selected] ? selected : 'en';
   document.documentElement.lang = language;
@@ -241,60 +367,45 @@ function applyLanguage(selected) {
     ? 'Câmpul de import al ghidului și butonul Importă'
     : language === 'de' ? 'Das Guide-Importfeld und die Schaltfläche Importieren' : 'The guide import field and Import button';
   updateRememberHint();
+  updatePreferencesHint();
   renderMetadata();
   if (statusKey) status.textContent = translate(statusKey, statusParams);
 }
 
-function browserStorage() {
-  try { return window.localStorage; }
-  catch { return null; }
+function detectPreferredLanguage() {
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language || 'en'];
+  return preferences.map(value => value.slice(0, 2).toLowerCase()).find(value => Object.hasOwn(translations, value)) || 'en';
 }
 
-function removeRememberedTag() {
-  const storage = browserStorage();
-  if (!storage) return false;
-  try { storage.removeItem(STORAGE_KEY); return true; }
-  catch { return false; }
+function applyTheme(selected) {
+  themePreference = THEMES.includes(selected) ? selected : 'system';
+  themeSelector.value = themePreference;
+  const dark = themePreference === 'dark' || (themePreference === 'system' && Boolean(systemDarkMedia?.matches));
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeColor.content = dark ? '#121812' : '#f4f1e7';
 }
 
-function saveRememberedTag(tag) {
-  const storage = browserStorage();
-  if (!storage) return false;
-  try {
-    storage.setItem(STORAGE_KEY, tag);
-    clearSavedButton.hidden = false;
-    return true;
-  } catch { return false; }
+function initializePreferences() {
+  const storedLanguage = readStoredValue(LANGUAGE_KEY);
+  const initialLanguage = translations[storedLanguage] ? storedLanguage : detectPreferredLanguage();
+  applyLanguage(initialLanguage);
+  const storedTheme = readStoredValue(THEME_KEY);
+  applyTheme(THEMES.includes(storedTheme) ? storedTheme : 'system');
 }
 
 function initializeRememberedTag() {
-  const storage = browserStorage();
-  if (!storage) {
-    storageUnavailable = true;
-    rememberToggle.disabled = true;
-    updateRememberHint();
-    return;
-  }
-  try {
-    const saved = storage.getItem(STORAGE_KEY);
-    if (saved) {
+  const saved = readStoredValue(STORAGE_KEY);
+  if (saved) {
+    try {
       codec.normalizeTag(saved);
       input.value = saved;
       rememberToggle.checked = true;
       clearSavedButton.hidden = false;
-    }
-  } catch (error) {
-    if (error instanceof Error && error.message === 'invalid-battletag') {
-      try { storage.removeItem(STORAGE_KEY); }
-      catch {
-        storageUnavailable = true;
-        rememberToggle.disabled = true;
-      }
-    } else {
-      storageUnavailable = true;
-      rememberToggle.disabled = true;
+    } catch {
+      if (removeStoredValue(STORAGE_KEY)) clearSavedButton.hidden = true;
     }
   }
+  if (storageUnavailable) rememberToggle.disabled = true;
   updateRememberHint();
 }
 
@@ -310,20 +421,22 @@ function reset() {
   document.getElementById('stat-duration').textContent = '';
 }
 
-function formatSize(bytes) {
-  if (bytes < 1024) return `${number(bytes)} ${translate('bytes')}`;
-  return `${number(bytes / 1024, 2)} ${translate('kibibytes')}`;
+function savePreference(key, value) {
+  if (!writeStoredValue(key, value)) {
+    updatePreferencesHint();
+    setStatus('preferencesNotSaved');
+    return false;
+  }
+  updatePreferencesHint();
+  setStatus(null);
+  return true;
 }
 
 input.addEventListener('input', () => {
   if (rememberToggle.checked) {
-    const removed = removeRememberedTag();
+    const removed = removeStoredValue(STORAGE_KEY);
     clearSavedButton.hidden = removed;
-    if (!removed) {
-      storageUnavailable = true;
-      rememberToggle.disabled = true;
-      rememberToggle.checked = false;
-    }
+    if (!removed) rememberToggle.checked = false;
   }
   input.setCustomValidity('');
   setStatus(null);
@@ -331,35 +444,44 @@ input.addEventListener('input', () => {
   updateRememberHint();
 });
 
-uiLanguage.addEventListener('change', () => applyLanguage(uiLanguage.value));
+uiLanguage.addEventListener('change', () => {
+  applyLanguage(uiLanguage.value);
+  savePreference(LANGUAGE_KEY, language);
+});
+
+themeSelector.addEventListener('change', () => {
+  applyTheme(themeSelector.value);
+  savePreference(THEME_KEY, themePreference);
+});
+
+if (systemDarkMedia) {
+  const updateSystemTheme = () => {
+    if (themePreference === 'system') applyTheme('system');
+  };
+  if (typeof systemDarkMedia.addEventListener === 'function') systemDarkMedia.addEventListener('change', updateSystemTheme);
+  else systemDarkMedia.addListener?.(updateSystemTheme);
+}
 
 rememberToggle.addEventListener('change', () => {
   if (rememberToggle.checked) {
     updateRememberHint();
     return;
   }
-  const removed = removeRememberedTag();
+  const removed = removeStoredValue(STORAGE_KEY);
   clearSavedButton.hidden = removed;
-  if (!removed) {
-    storageUnavailable = true;
-    rememberToggle.disabled = true;
-    setStatus('storageClearFailed');
-  }
+  if (!removed) setStatus('storageClearFailed');
   updateRememberHint();
 });
 
 clearSavedButton.addEventListener('click', () => {
   rememberToggle.checked = false;
-  const removed = removeRememberedTag();
-  if (removed) {
+  if (removeStoredValue(STORAGE_KEY)) {
     input.value = '';
     clearSavedButton.hidden = true;
     input.setCustomValidity('');
     reset();
     setStatus('storageCleared');
   } else {
-    storageUnavailable = true;
-    rememberToggle.disabled = true;
     setStatus('storageClearFailed');
   }
   updateRememberHint();
@@ -389,11 +511,10 @@ form.addEventListener('submit', async event => {
     document.getElementById('stat-duration').textContent = `${number(duration, 1)} ${translate('milliseconds')}`;
     copyButton.focus();
     if (rememberToggle.checked) {
-      if (saveRememberedTag(input.value.trim())) setStatus('readyRemembered');
-      else {
-        storageUnavailable = true;
-        rememberToggle.disabled = true;
-        rememberToggle.checked = false;
+      if (writeStoredValue(STORAGE_KEY, input.value.trim())) {
+        clearSavedButton.hidden = false;
+        setStatus('readyRemembered');
+      } else {
         setStatus('readyNotRemembered');
       }
     } else {
@@ -421,9 +542,30 @@ copyButton.addEventListener('click', async () => {
   }
 });
 
-const languagePreference = (navigator.languages || [navigator.language || 'en'])
-  .map(value => value.slice(0, 2).toLowerCase())
-  .find(value => Object.hasOwn(translations, value)) || 'en';
-applyLanguage(languagePreference);
+shareButton.addEventListener('click', async () => {
+  const url = document.querySelector('link[rel="canonical"]')?.href || window.location.href;
+  shareFallback.hidden = true;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({title: translate('shareTitle'), text: translate('shareText'), url});
+      setStatus('shared');
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    setStatus('linkCopied');
+  } catch {
+    shareUrlField.value = url;
+    shareFallback.hidden = false;
+    shareUrlField.focus();
+    shareUrlField.select();
+    setStatus('shareManual');
+  }
+});
+
+initializePreferences();
 setStatus('initialStatus');
 initializeRememberedTag();

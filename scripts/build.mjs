@@ -96,6 +96,7 @@ export function buildHtml(inputData, inputBuildMetadata = buildMetadata()) {
   let app = readFileSync(resolve(root, 'src/app.js'), 'utf8').trimEnd();
   const image1 = readFileSync(resolve(root, 'src/assets/import-step-1.webp')).toString('base64');
   const image2 = readFileSync(resolve(root, 'src/assets/import-step-2.webp')).toString('base64');
+  const favicon = readFileSync(resolve(root, 'src/assets/favicon.svg')).toString('base64');
 
   app = `const { bundle, meta, build } = ${inlineJson({ bundle: data.bundle, meta: data.meta, build })};\n${app}\n`;
   const styleBody = `\n${styles}\n`;
@@ -104,6 +105,7 @@ export function buildHtml(inputData, inputBuildMetadata = buildMetadata()) {
   html = once(html, '<!-- INLINE_SCRIPT -->', `<script>${scriptBody}</script>`);
   html = once(html, '__IMPORT_IMAGE_1__', `data:image/webp;base64,${image1}`);
   html = once(html, '__IMPORT_IMAGE_2__', `data:image/webp;base64,${image2}`);
+  html = once(html, '__FAVICON__', `data:image/svg+xml;base64,${favicon}`);
   html = html.replace("'__SCRIPT_HASH__'", `'sha256-${hash(scriptBody)}'`);
   html = html.replace("'__STYLE_HASH__'", `'sha256-${hash(styleBody)}'`);
   verifyArtifact(html);
@@ -135,10 +137,16 @@ export function verifyArtifact(html) {
     if (directives.get(name) !== value) fail(`CSP directive ${name} is missing, too broad, or has an invalid hash`);
   }
   if (/unsafe-inline|unsafe-eval/i.test(cspMatch[1])) fail('CSP must not allow unsafe-inline or unsafe-eval');
-  if (/<script\b[^>]*\bsrc\s*=|<link\b[^>]*\bhref\s*=|__IMPORT_IMAGE_|__SCRIPT_HASH__|__STYLE_HASH__|INLINE_(?:STYLES|SCRIPT)/i.test(html)) {
-    fail('Artifact contains an unresolved marker or external script/style reference');
+  const externalScripts = [...html.matchAll(/<script\b[^>]*>/gi)].some(match => /\bsrc\s*=/i.test(match[0]));
+  const externalStylesheets = [...html.matchAll(/<link\b[^>]*>/gi)].some(match =>
+    /\brel\s*=\s*["']stylesheet["']/i.test(match[0]) && /\bhref\s*=/i.test(match[0])
+  );
+  if (externalScripts || externalStylesheets || /__IMPORT_IMAGE_|__FAVICON__|__SCRIPT_HASH__|__STYLE_HASH__|INLINE_(?:STYLES|SCRIPT)/i.test(html)) {
+    fail('Artifact contains an unresolved marker or external executable/style reference');
   }
   if (!/<img\b[^>]*\bsrc="data:image\/webp;base64,/i.test(html)) fail('Instruction images must be embedded in the artifact');
+  if (!/<link\b[^>]*\brel="icon"[^>]*\bhref="data:image\/svg\+xml;base64,/i.test(html)) fail('The RXPFree favicon must be embedded in the artifact');
+  if (!/<link\b[^>]*\brel="canonical"[^>]*\bhref="https:\/\/arduoi\.github\.io\/rested-exp-free\//i.test(html)) fail('Artifact is missing its canonical public URL');
   return true;
 }
 

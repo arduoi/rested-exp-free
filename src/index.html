@@ -4,22 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__SCRIPT_HASH__'; style-src '__STYLE_HASH__'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <meta name="color-scheme" content="dark light">
-  <title>RXPFree</title>
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" id="theme-color" content="#f4f1e7">
+  <meta name="description" content="Build an RXPGuides import string privately in your browser. Self-contained, offline-capable and free of runtime dependencies.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://arduoi.github.io/rested-exp-free/">
+  <link rel="icon" type="image/svg+xml" href="__FAVICON__">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://arduoi.github.io/rested-exp-free/">
+  <meta property="og:title" content="RXPFree — RXPGuides Import Tool">
+  <meta property="og:description" content="Build an RXPGuides import string privately in your browser. Self-contained and offline-capable.">
+  <meta property="og:image" content="https://arduoi.github.io/rested-exp-free/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RXPFree — a private, offline RXPGuides import utility">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RXPFree — RXPGuides Import Tool">
+  <meta name="twitter:description" content="Build an RXPGuides import string privately in your browser. Self-contained and offline-capable.">
+  <meta name="twitter:image" content="https://arduoi.github.io/rested-exp-free/og-image.png">
+  <title>RXPFree — RXPGuides Import Tool</title>
   <!-- INLINE_STYLES -->
 </head>
 <body>
   <main>
     <header>
       <div class="masthead">
-        <div class="brand">RXPFree /</div>
-        <div class="language-control">
-          <label for="ui-language" id="language-label">Language</label>
-          <select id="ui-language" aria-labelledby="language-label">
-            <option value="en">English</option>
-            <option value="ro">Română</option>
-            <option value="de">Deutsch</option>
-          </select>
+        <div class="brand">RXPFree<span aria-hidden="true"> /</span></div>
+        <div class="preferences" role="group" aria-labelledby="language-label theme-label">
+          <div class="preferences-row">
+            <div class="preference-control">
+              <label for="ui-language" id="language-label">Language</label>
+              <select id="ui-language" aria-labelledby="language-label" aria-describedby="preferences-hint">
+                <option id="language-en" value="en">English</option>
+                <option id="language-ro" value="ro">Română</option>
+                <option id="language-de" value="de">Deutsch</option>
+              </select>
+            </div>
+            <div class="preference-control">
+              <label for="theme-selector" id="theme-label">Theme</label>
+              <select id="theme-selector" aria-labelledby="theme-label" aria-describedby="preferences-hint">
+                <option id="theme-system" value="system">System</option>
+                <option id="theme-light" value="light">Light</option>
+                <option id="theme-dark" value="dark">Dark</option>
+              </select>
+            </div>
+          </div>
+          <p class="preferences-hint" id="preferences-hint">Preferences stay in this browser.</p>
         </div>
       </div>
       <div class="badge" id="badge">Ready for your next adventure</div>
@@ -45,7 +75,7 @@
           <input id="remember-tag" name="remember-tag" type="checkbox">
           <label for="remember-tag" id="remember-label">Remember my BattleTag on this device</label>
         </div>
-        <p class="hint" id="remember-hint">Off by default. When enabled, the BattleTag is saved only in this browser.</p>
+        <p class="hint" id="remember-hint">Off by default. When enabled, the BattleTag is saved only in this browser after generation.</p>
         <button id="clear-saved" class="quiet-button" type="button" hidden>Forget saved BattleTag</button>
       </div>
       <button id="generate" type="submit">Generate guide string</button>
@@ -65,7 +95,7 @@
         <p class="hint" id="manual-copy-hint">Use Ctrl+C, or ⌘C on a Mac.</p>
       </div>
       <details class="where">
-        <summary id="where-summary">Where to put this?</summary>
+        <summary id="where-summary">How to install the guide</summary>
         <ol>
           <li><span id="where-step-1">In game, open the RXPGuides menu and choose</span> <strong id="import-guide-label">Import guide</strong>.<img id="import-step-1" src="__IMPORT_IMAGE_1__" alt="The RXPGuides menu with Import guide selected"></li>
           <li><span id="where-step-2">Click the text field, paste with</span> <kbd>Ctrl</kbd>+<kbd>V</kbd>, <span id="where-step-2b">then click</span> <strong id="import-button-label">Import</strong>.<img id="import-step-2" src="__IMPORT_IMAGE_2__" alt="The guide import field and Import button"></li>
@@ -73,7 +103,44 @@
       </details>
     </form>
 
+    <section class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Quick answers</h2>
+      <details>
+        <summary id="faq-privacy-question">Does my BattleTag leave this page?</summary>
+        <p id="faq-privacy-answer">No. It is processed in your browser and never sent. Remember is optional and stores it only on this device.</p>
+      </details>
+      <details>
+        <summary id="faq-clipboard-question">Why does copy sometimes need a manual step?</summary>
+        <p id="faq-clipboard-answer">Some browsers restrict clipboard access, particularly for saved file:// pages. The string is selected so you can press Ctrl+C or ⌘C.</p>
+      </details>
+      <details>
+        <summary id="faq-offline-question">Can I use a saved page offline?</summary>
+        <p id="faq-offline-answer">Yes. The page and guide data are embedded. Clipboard and sharing features may be restricted offline or from file://.</p>
+      </details>
+      <details>
+        <summary id="faq-storage-question">Why were my preferences not remembered?</summary>
+        <p id="faq-storage-answer">Private browsing or browser policy can block local storage. The tool still works; preferences last for this visit.</p>
+      </details>
+      <details>
+        <summary id="faq-browser-question">What if sharing is not available?</summary>
+        <p id="faq-browser-answer">The share button copies the website link instead. If clipboard access is also blocked, the link is selected for manual copying.</p>
+      </details>
+      <details>
+        <summary id="faq-import-question">What if the import fails in game?</summary>
+        <p id="faq-import-answer">Check the BattleTag format, regenerate the string, and paste it through RXPGuides → Import guide. If it still fails, report the issue without including your BattleTag or generated string.</p>
+      </details>
+    </section>
+
     <footer>
+      <div class="footer-actions">
+        <button id="share-site" class="share-button" type="button">Share RXPFree</button>
+        <a id="report-bug" href="https://github.com/arduoi/rested-exp-free/issues/new?template=bug_report.yml">Report a problem</a>
+        <a id="suggest-feature" href="https://github.com/arduoi/rested-exp-free/issues/new?template=feature_request.yml">Suggest a feature</a>
+      </div>
+      <div id="share-fallback" class="share-fallback" hidden>
+        <label for="share-url" id="share-url-label">Website link</label>
+        <input id="share-url" type="text" readonly spellcheck="false">
+      </div>
       <dl>
         <dt id="application-label">Application</dt><dd id="application"></dd>
         <dt id="build-label">Build source</dt><dd id="build"></dd>
